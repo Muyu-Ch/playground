@@ -52,3 +52,8 @@ python3 -m venv .venv
 | `BLINK_MIN_INTERVAL` / `BLINK_MAX_INTERVAL` / `BLINK_DURATION` | `2.5` / `6.0` / `0.14` | 随机眨眼的间隔与时长（秒）|
 
 > 两个占比常量不相等时（比如基准线放 1/5、中心放 1/2），拉伸的同时眼睛会整体移动 —— 因为基准线是拉伸的轴，越远离轴的部分被推得越远。
+
+## License
+
+[MIT](LICENSE)
+
