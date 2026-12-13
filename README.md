@@ -22,4 +22,9 @@ tree -a:show hidden
 
 tree -aa:show hidden files
 
+using eza to show colors
+  char* begin=malloc(sizeof(char)*2);
+  for(int i=0;i<2;i++){
+    begin[i]=' ';
+  }
 cooprate with chatGPT
