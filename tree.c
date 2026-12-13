@@ -3,11 +3,16 @@
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <fnmatch.h>
 
 #define BLUE   "\033[1;34m"
 #define GREEN  "\033[1;32m"
 #define CYAN   "\033[1;36m"
 #define RESET  "\033[0m"
+#define RED    "\033[31m"
+#define YELLOW "\033[33m"
+#define PINK   "\033[38;5;175m"
+#define GRAY   "\033[38;5;248m"
 
 #define BRANCH "├─ "
 #define LAST   "└─ "
@@ -128,13 +133,49 @@ void tree(const char *path,Node* father,TreeMode mode){
   closedir(dir);
 }
 
-void draw(Node* root,const char* prefix,int is_last){
-  printf("%s%s%s%s%s\n",
+void get_color(Node* node, const char* colors,char* result, size_t size){
+  if(node->is_dir){
+    snprintf(result,size,"1;34");
+    return;
+  } 
+
+  if(!colors) return;
+
+  char* copy = strdup(colors); 
+  if(!copy){return;}
+  
+  char* rule = strtok(copy,":");
+  char* color=NULL;
+  
+  while(rule){
+    char* eq = strchr(rule,'=');
+
+    if(eq){
+      *eq='\0';
+      if(fnmatch(rule,node->name,0)==0){
+        color=eq+1;
+      }
+    }
+
+    rule=strtok(NULL,":");
+  }
+
+  snprintf(result,size,"%s",color ? color : "");
+  free(copy);
+}
+
+void draw(Node* root,const char* prefix,int is_last,const char* colors){
+  char result[64]="";
+  get_color(root,colors,result,sizeof(result));
+
+  printf(
+    "%s%s\033[%sm%s%s\n",
     prefix,
     is_last ? LAST : BRANCH,
-    root->is_dir ? BLUE : "",
+    result,
     root->name,
-    RESET);
+    RESET
+  ); 
 
   const char *extension = is_last ? SPACE : PIPE;
 
@@ -153,7 +194,8 @@ for (int i = 0; i < root->child_count; i++) {
   draw(
     root->children[i],
     nexttext,
-    i == root->child_count - 1
+    i == root->child_count - 1,
+    colors
   );
 }
 
@@ -161,21 +203,18 @@ free(nexttext);
   return;
 }
 
-void draw_tree(Node* root){
+void draw_tree(Node* root,const char* colors){
   printf(BLUE "%s" RESET "\n", root->name);
 
-  char* begin=malloc(sizeof(char)*2);
-  for(int i=0;i<2;i++){
-    begin[i]=' ';
-  }
+  const char* begin="  ";
 
   if(root->child_count==0){
     return;
   }
   for(int i=0;i<root->child_count-1;i++){
-    draw(root->children[i],begin,0);
+    draw(root->children[i],begin,0,colors);
   }
-  draw(root->children[root->child_count-1],begin,1);
+  draw(root->children[root->child_count-1],begin,1,colors);
   return;
 }
 
@@ -231,7 +270,8 @@ int main(int argc, char *argv[]) {
     tree(path, root,NORMAL); 
   }
 
-  draw_tree(root);
+  char* colors = getenv("EZA_COLORS");
+  draw_tree(root,colors);
   free_tree(root);
   return 0;
 }
