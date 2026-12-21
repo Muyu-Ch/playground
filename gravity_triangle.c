@@ -3,7 +3,7 @@
 #include <unistd.h>
 //printf("\033[38;2;%d;%d;%dm<input>\033[0m",r,g,b);
 
-const int width = 10;
+const int width = 20;
 const int height =10;
 
 //p1p2p3(x,y)
@@ -67,10 +67,10 @@ void gravity_point(int x,int y){
     int g=255*u2;
     int b=255*u3;
 
-    printf("\033[38;2;%d;%d;%dm██\033[0m",r,g,b);
+    printf("\033[38;2;%d;%d;%dm█\033[0m",r,g,b);
   }
   else{
-    printf("  ");
+    printf(" ");
   }
 }
 
