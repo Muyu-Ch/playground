@@ -14,7 +14,7 @@ void colorblock(){
       int r = r1*(1-t)+r2*t;
       int g = g1*(1-t)+g2*t;
       int b = b1*(1-t)+b2*t;
-      printf("\033[38;2;%d;%d;%dm*\033[0m",r,g,b);
+      printf("\033[38;2;%d;%d;%dm█\033[0m",r,g,b);
     }
   printf("\n");
   }
@@ -34,17 +34,17 @@ int height = 22;
 //
 //r:g:b=l1:l2:l3
 
-double get_length(int x1,int y1,int x2,int y2){
+double get_length(double x1,double y1,double x2,double y2){
   return sqrt((y2-y1)*(y2-y1) + (x2-x1)*(x2-x1));
 }
 
 void point(int x,int y){
-  int rx = width/2;
-  int ry=height;
-  int bx=0;
-  int by=0;
-  int gx=width;
-  int gy=0;
+  double rx = width/2;
+  double ry=height-0.5;
+  double bx=0.5;
+  double by=0.5;
+  double gx=width;
+  double gy=0.5;
 
   double lr = width-get_length(rx,ry,x,y)>0 ? width-get_length(rx,ry,x,y) : 0;
   double lb = width-get_length(bx,by,x,y)>0 ? width-get_length(bx,by,x,y) : 0;
@@ -54,7 +54,7 @@ void point(int x,int y){
   int b = 255*lb/(lr+lb+lg);
   int g = 255*lg/(lr+lb+lg);
   
-  printf("\033[38;2;%d;%d;%dm**\033[0m",r,g,b);
+  printf("\033[38;2;%d;%d;%dm██\033[0m",r,g,b);
 }
 
 void triangle(int scale){
@@ -81,6 +81,6 @@ void triangle(int scale){
 }
 
 int main(){
-  triangle(2);
+  triangle(1);
   return 0;
 }
