@@ -1,5 +1,6 @@
 #include<stdio.h>
 #include<math.h>
+#include <unistd.h>
 //printf("\033[38;2;%d;%d;%dm<input>\033[0m",r,g,b);
 
 const int width = 10;
@@ -37,12 +38,22 @@ const int height =10;
 //u2=(x1-x3)(y-y3)-(x-x3)(y1-y3)/det
 //u3=1-u1-u2
 
-double xr = width/2;
-double yr=height-0.5;
-double xg=0.5;
-double yg=0.5;
-double xb=width;
-double yb=0.5;
+//make it turn 
+const double xc=width/2;
+const double yc=height/2;
+
+double dangle=3.14/360;
+
+double angle1=3.14/2;
+double angle2=3.14/6*7;
+double angle3=-3.14/6;
+
+double xr;
+double yr;
+double xg;
+double yg;
+double xb;
+double yb;
 
 void gravity_point(int x,int y){   
   double det=(xr-xb)*(yg-yb)-(xg-xb)*(yr-yb);
@@ -79,6 +90,24 @@ void gravity_triangle(int scale){
 }
   
 int main(){
-  gravity_triangle(1);
+  int scale=2;
+  for(;;){
+    angle1+=dangle;
+    angle2+=dangle;
+    angle3+=dangle;
+
+    xr=xc+width/2*cos(angle1);
+    yr=yc+height/2*sin(angle1);
+    xg=xc+width/2*cos(angle2);
+    yg=yc+height/2*sin(angle2);
+    xb=xc+width/2*cos(angle3);
+    yb=yc+height/2*sin(angle3);
+  
+    gravity_triangle(scale);
+
+    printf("\033[%dA",height*scale);
+    printf("\033[%dC",width*scale);
+    usleep(1000000/60);
+ }
   return 0;
 }
