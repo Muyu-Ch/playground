@@ -61,7 +61,7 @@ void gravity_point(int x,int y){
   double u2=((xr-xb)*(y-yb)-(x-xb)*(yr-yb))/det;
   double u3=1-u1-u2;
   
-  if(0<=u1 && u1<1 && 0<=u2 && u2<1 && 0<=u3 && u3<1){
+  if(0<=u1 && u1<=1 && 0<=u2 && u2<=1 && 0<=u3 && u3<=1){
     
     int r=255*u1;
     int g=255*u2;
