@@ -1,0 +1,12 @@
+# 虚拟环境
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# macOS
+.DS_Store
+
+# 本地工具配置
+.claude/settings.local.json

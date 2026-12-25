@@ -1,0 +1,3 @@
+# 注意: hid 包本身不携带 native 库, 需要先 brew install hidapi
+hid>=1.0.9
+pygame>=2.6
