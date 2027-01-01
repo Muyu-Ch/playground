@@ -28,6 +28,14 @@ const char *TokenNames[] = {
     "EOF"
 };
 
+int Is_digital(char c){
+    return(c<'z' && c>'a');
+}
+
+int Is_number(char c){
+    return(c<'9' && c>'0');
+}
+
 //definition of Token
 struct Token{
     char* name;
@@ -66,10 +74,10 @@ void tokenize(const char *source) {
         }
         
         if(start==current){
-            if (c<='9' && c>='0'/* 是数字 */) {
+            if (Is_number(c)/* 是数字 */) {
                 type=TOKEN_NUMBER;
             }
-            else if (c>='a' && c<='z'/* 是小写字母 */) {
+            else if (Is_digital(c)/* 是小写字母 */) {
                 type=TOKEN_IDENTIFIER;
             }
             else if (c=='I' || c=='C'/* 是类型关键字 */) {
@@ -100,8 +108,8 @@ void tokenize(const char *source) {
         }
 
         if(start!=current){
-            if (!(c<='9' && c>='0' && type==TOKEN_NUMBER) && 
-                !(c>='a' && c<='z' && type==TOKEN_IDENTIFIER)){
+            if (!(Is_number(c) && type==TOKEN_NUMBER) && 
+                !(Is_digital(c) && type==TOKEN_IDENTIFIER)){
                 gottoken=True;
                 continue;
             }
