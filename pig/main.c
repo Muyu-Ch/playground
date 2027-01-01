@@ -44,19 +44,27 @@ int Is_ident_continue(char c,TokenType type){
     return((Is_digital(c) || Is_number(c)) && type==TOKEN_IDENTIFIER);
 }
 
-struct Token{
-    char* name;
-    struct Token* next;
-};
+typedef struct Token {
+    TokenType type;
+    const char *start;
+    size_t length;
+    struct Token *next;
+} Token;
 
-void Print_tokens(struct Token* head){
+void Print_tokens(Token* head){
     while(head->next!=NULL){
         head=head->next;
-        printf("%s\n",head->name);
+        printf("type:%s    token:'",TokenNames[head->type]);
+        for (size_t i=0;i<head->length;i++){
+            printf("%c",head->start[i]);
+        }
+        printf("\n");
     }
 }
 
-void tokenize(const char *source) {
+Token* tokenize(const char *source) {
+    Token* head = malloc(sizeof(Token));
+    Token* now = head;
     int start = 0;
     int current = 0;
     TokenType type = TOKEN_NUMBER;
@@ -71,11 +79,12 @@ void tokenize(const char *source) {
             
         if(gottoken){
             if(type!=TOKEN_SPACE){
-                printf("type:%s    token:'",TokenNames[type]);
-                for(int i=start;i<current;i++){
-                    printf("%c",source[i]);
-                }
-                printf("'\n");
+                Token* newtoken = malloc(sizeof(Token));
+                newtoken->type=type;
+                newtoken->start=source+start*sizeof(char);
+                newtoken->length=current-start;
+                now->next=newtoken;
+                now=newtoken;
             }
             start=current;
             gottoken=False;
@@ -123,10 +132,12 @@ void tokenize(const char *source) {
         } 
         current++;
     }
+    return head; 
 }
 
 int main(){
     const char *source="I a12 = 12;";
-    tokenize(source);
+    Token* head = tokenize(source);
+    Print_tokens(head);
     return 0;
 }
