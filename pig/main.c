@@ -58,7 +58,7 @@ void Print_tokens(Token* head){
         for (size_t i=0;i<head->length;i++){
             printf("%c",head->start[i]);
         }
-        printf("\n");
+        printf("'\n");
     }
 }
 
@@ -101,6 +101,10 @@ Token* tokenize(const char *source) {
                 type=TOKEN_TYPE;
                 gottoken=True;
             }
+            else if (c=='R'){
+                type=TOKEN_RETURN;
+                gottoken=True;
+            }
             else if (c=='='/* 是等号 */) {
                 type=TOKEN_ASSIGN;
                 gottoken=True;
@@ -109,12 +113,8 @@ Token* tokenize(const char *source) {
                 type=TOKEN_SEMICOLON;
                 gottoken=True;
             }
-            else if (c==' '/* 是空白字符 */) {
+            else if (c==' ' || c=='\n'/* 是空白字符 */) {
                 type=TOKEN_SPACE;
-                gottoken=True;
-            }
-            else if (c=='\n'){
-                type=TOKEN_RETURN;
                 gottoken=True;
             }
             else {
@@ -136,7 +136,7 @@ Token* tokenize(const char *source) {
 }
 
 int main(){
-    const char *source="I a12 = 12;";
+    const char *source="Ia12=12;Ra";
     Token* head = tokenize(source);
     Print_tokens(head);
     return 0;
