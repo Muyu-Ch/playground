@@ -29,11 +29,19 @@ const char *TokenNames[] = {
 };
 
 int Is_digital(char c){
-    return(c<'z' && c>'a');
+    return(c<='z' && c>='a');
 }
 
 int Is_number(char c){
-    return(c<'9' && c>'0');
+    return(c<='9' && c>='0');
+}
+
+int Is_num_continue(char c,TokenType type){
+    return(Is_number(c) && type==TOKEN_NUMBER);
+}
+
+int Is_ident_continue(char c,TokenType type){
+    return((Is_digital(c) || Is_number(c)) && type==TOKEN_IDENTIFIER);
 }
 
 //definition of Token
@@ -108,8 +116,7 @@ void tokenize(const char *source) {
         }
 
         if(start!=current){
-            if (!(Is_number(c) && type==TOKEN_NUMBER) && 
-                !(Is_digital(c) && type==TOKEN_IDENTIFIER)){
+            if (!Is_num_continue(c,type) && !Is_ident_continue(c,type)){
                 gottoken=True;
                 continue;
             }
@@ -119,7 +126,7 @@ void tokenize(const char *source) {
 }
 
 int main(){
-    const char *source="I a = 12;";
+    const char *source="I a12 = 12;";
     tokenize(source);
     return 0;
 }
