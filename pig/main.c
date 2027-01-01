@@ -44,7 +44,6 @@ int Is_ident_continue(char c,TokenType type){
     return((Is_digital(c) || Is_number(c)) && type==TOKEN_IDENTIFIER);
 }
 
-//definition of Token
 struct Token{
     char* name;
     struct Token* next;
@@ -71,12 +70,13 @@ void tokenize(const char *source) {
         char c = source[current];
             
         if(gottoken){
-            //print the token
-            printf("type:%s    token:'",TokenNames[type]);
-            for(int i=start;i<current;i++){
-                printf("%c",source[i]);
+            if(type!=TOKEN_SPACE){
+                printf("type:%s    token:'",TokenNames[type]);
+                for(int i=start;i<current;i++){
+                    printf("%c",source[i]);
+                }
+                printf("'\n");
             }
-            printf("'\n");
             start=current;
             gottoken=False;
         }
