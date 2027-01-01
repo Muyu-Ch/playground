@@ -51,6 +51,14 @@ typedef struct Token {
     struct Token *next;
 } Token;
 
+void Free_tokens(Token* head){
+    while(head != NULL){
+        Token* next = head->next;
+        free(head);
+        head = next;
+    }
+}
+
 void Print_tokens(Token* head){
     while(head->next!=NULL){
         head=head->next;
@@ -81,8 +89,9 @@ Token* tokenize(const char *source) {
             if(type!=TOKEN_SPACE){
                 Token* newtoken = malloc(sizeof(Token));
                 newtoken->type=type;
-                newtoken->start=source+start*sizeof(char);
+                newtoken->start=source+start;
                 newtoken->length=current-start;
+                newtoken->next=NULL;
                 now->next=newtoken;
                 now=newtoken;
             }
@@ -135,9 +144,21 @@ Token* tokenize(const char *source) {
     return head; 
 }
 
+Token* current;
+
+void Expect(TokenType type){
+    if (current->type != type){
+        printf("Expected %s, but got %s\n",
+        TokenNames[type],
+        TokenNames[current->type]);
+        exit(1);
+    }
+    current=current->next;
+}
 int main(){
-    const char *source="Ia12=12;Ra";
+    const char *source="Ia12=12;\nRa";
     Token* head = tokenize(source);
     Print_tokens(head);
+    Free_tokens(head);
     return 0;
 }
