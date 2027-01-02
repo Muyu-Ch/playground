@@ -3,7 +3,7 @@
 #define True 1
 #define False 0
 
-//type of token
+//TOKEN定义-----------------------------------------------------------------
 typedef enum {
     TOKEN_NUMBER,
     TOKEN_TYPE,
@@ -28,6 +28,7 @@ const char *TokenNames[] = {
     "EOF"
 };
 
+//词法分析---------------------------------------------------------------------
 int Is_digital(char c){
     return(c<='z' && c>='a');
 }
@@ -48,8 +49,9 @@ typedef struct Token {
     TokenType type;
     const char *start;
     size_t length;
-    struct Token *next;
+    struct Token* next;
 } Token;
+
 
 void Free_tokens(Token* head){
     while(head != NULL){
@@ -152,13 +154,21 @@ Token* tokenize(const char *source) {
 
 }
 
+//语法分析----------------------------------------------------------------------------
 Token* current;
 
 void Syntax_error(void){
     printf("Syntax error!\n");
     exit(1);
 }
+
 void Expect(TokenType type){
+    printf("Expect: %-12s Current: %-12s Value: '%.*s'\n",
+        TokenNames[type],
+        TokenNames[current->type],
+        (int)current->length,
+        current->start);
+
     if (current->type != type){
         printf("Expected %s, but got %s\n",
         TokenNames[type],
@@ -224,10 +234,46 @@ void Parse_program(){
     printf("program correct!\n");
 }
 
+//语义分析---------------------------------------------------------
+
+//符号串
+typedef struct Symbol {
+    const char* start;
+    size_t length;
+    char type;
+    int initialized;
+    struct Symbol* next;
+} Symbol;
+
+Symbol* Find_symbol(Symbol* head,Token *identifier){
+     while(head!=NULL){
+         int correct=True;
+         if(head->start==identifier->start && head->length==identifier->length){
+             return head;
+         }
+         head=head->next;
+     }
+     printf("no such Symbol found!");
+     exit(1);
+}
+
+Symbol* current;
+
+void Add_symbol(Token* identifier, char type){
+    Symbol* new = malloc(sizeof(Symbol));
+    new->name = identifier->start;
+    new->length = identifier->length;
+    new->type = type;
+    new->initialized= False;
+    new->next = NULL;
+    current->next = new;
+    new = current;
+}
+
+//main----------------------------------------------------------------
 int main(){
     const char *source="Ia12=12;b=a12;Rb;";
     Token* head = tokenize(source);
-    Print_tokens(head);
     current=head->next;
     Parse_program();
     Free_tokens(head);
