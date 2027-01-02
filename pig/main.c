@@ -78,6 +78,7 @@ Token* tokenize(const char *source) {
     TokenType type = TOKEN_NUMBER;
     int gottoken=False;
     int stop=False;
+
     while (!stop) {
         if (source[current]=='\0'){
             stop=True;
@@ -141,11 +142,22 @@ Token* tokenize(const char *source) {
         } 
         current++;
     }
+    Token* eof = malloc(sizeof(Token));
+    eof->type=TOKEN_EOF;
+    eof->start=source+start;
+    eof->next=NULL;
+    eof->length=current-start;
+    now->next=eof;
     return head; 
+
 }
 
 Token* current;
 
+void Syntax_error(void){
+    printf("Syntax error!\n");
+    exit(1);
+}
 void Expect(TokenType type){
     if (current->type != type){
         printf("Expected %s, but got %s\n",
@@ -155,10 +167,69 @@ void Expect(TokenType type){
     }
     current=current->next;
 }
+
+void Parse_expression(void){
+    if(current->type==TOKEN_NUMBER){
+        Expect(TOKEN_NUMBER);
+    }
+    else if (current->type==TOKEN_IDENTIFIER){
+        Expect(TOKEN_IDENTIFIER);
+    }
+    else {
+        Syntax_error();
+    }
+}
+
+void Parse_declaration(void){
+    Expect(TOKEN_TYPE);
+    Expect(TOKEN_IDENTIFIER);
+    Expect(TOKEN_ASSIGN);
+    Parse_expression();
+    Expect(TOKEN_SEMICOLON);
+}
+
+void Parse_assignment(void){
+    Expect(TOKEN_IDENTIFIER);
+    Expect(TOKEN_ASSIGN);
+    Parse_expression();
+    Expect(TOKEN_SEMICOLON);
+}
+
+void Parse_return(void){
+    Expect(TOKEN_RETURN);
+    Parse_expression();
+    Expect(TOKEN_SEMICOLON);
+}
+
+void Parse_statement(void){
+    if(current->type==TOKEN_TYPE){
+        Parse_declaration();
+    }
+    else if (current->type==TOKEN_IDENTIFIER){
+        Parse_assignment();
+    }
+    else if (current->type==TOKEN_RETURN){
+        Parse_return();
+    }
+    else{
+        Syntax_error();
+    }
+}
+
+void Parse_program(){
+    while(current->type!=TOKEN_EOF){
+        Parse_statement();
+    }
+    Expect(TOKEN_EOF);
+    printf("program correct!\n");
+}
+
 int main(){
-    const char *source="Ia12=12;\nRa";
+    const char *source="Ia12=12;b=a12;Rb;";
     Token* head = tokenize(source);
     Print_tokens(head);
+    current=head->next;
+    Parse_program();
     Free_tokens(head);
     return 0;
 }
